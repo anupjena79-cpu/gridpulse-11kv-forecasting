@@ -1,0 +1,4 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+numpy>=2.0,<3.0
+tornado>=6.4,<7.0
+torch>=2.2,<3.0

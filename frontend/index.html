@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GridPulse 11kV — 3D Realtime Feeder Forecasting &amp; Procurement</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Animated Ambient Liquid Aurora Background -->
+  <div class="liquid-bg" aria-hidden="true">
+    <div class="aurora-orb orb-emerald"></div>
+    <div class="aurora-orb orb-gold"></div>
+    <div class="aurora-orb orb-deep"></div>
+    <div class="grid-mesh"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Left Navigation Rail -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 21 7 21 17 12 22 3 17 3 7"></polygon>
+            <polyline points="13 7 9.5 12.5 13 12.5 11 17"></polyline>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">GridPulse 11kV</div>
+          <div class="brand-sub">DISCOM 15-Min EMS</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" aria-label="Dashboard Sections">
+        <button class="nav-btn active" data-tab="overview">
+          <span class="nav-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          </span>
+          <span>Grid Overview</span>
+        </button>
+        <button class="nav-btn" data-tab="live3d">
+          <span class="nav-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l8.5 5v10L12 22l-8.5-5V7z"/><path d="M12 22V12"/><path d="M20.5 7L12 12 3.5 7"/></svg>
+          </span>
+          <span>3D Twin &amp; Live Feed</span>
+        </button>
+        <button class="nav-btn" data-tab="feeder">
+          <span class="nav-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22 12 18 12 15 20 9 4 6 12 2 12"/></svg>
+          </span>
+          <span>Feeder &amp; Diagnostics</span>
+        </button>
+        <button class="nav-btn" data-tab="ml">
+          <span class="nav-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="6" r="2.2"/><circle cx="5" cy="18" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="6" r="2.2"/><circle cx="19" cy="18" r="2.2"/><line x1="7" y1="7.2" x2="10.2" y2="10.6"/><line x1="7" y1="16.8" x2="10.2" y2="13.4"/><line x1="13.8" y1="10.6" x2="17" y2="7.2"/><line x1="13.8" y1="13.4" x2="17" y2="16.8"/></svg>
+          </span>
+          <span>ML &amp; Deep CNN</span>
+        </button>
+        <button class="nav-btn" data-tab="procurement">
+          <span class="nav-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17h18"/><path d="M5 17V9l7-5 7 5v8"/><path d="M9 17v-5h6v5"/></svg>
+          </span>
+          <span>Procurement &amp; BESS</span>
+        </button>
+        <button class="nav-btn" data-tab="datalab">
+          <span class="nav-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"/></svg>
+          </span>
+          <span>Data &amp; Masking Lab</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-card">
+        <div class="sidebar-card-label">ACTIVE TELEMETRY</div>
+        <div id="sidebarSource" class="sidebar-card-val">Loading...</div>
+        <div class="sidebar-meta-row">
+          <span>Pipeline Fit</span>
+          <span id="sidebarLatency" class="mono">—</span>
+        </div>
+        <div class="sidebar-meta-row">
+          <span>Extra Masking</span>
+          <span id="sidebarExtraMask" class="mono">0%</span>
+        </div>
+        <div class="sidebar-meta-row">
+          <span>Live SCADA</span>
+          <span id="sidebarRtClock" class="mono accent-cyan">Paused</span>
+        </div>
+        <button id="btnResetDataset" class="btn btn-ghost btn-sm full-width">Reset 1-Year Benchmark</button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-area">
+      <header class="topbar">
+        <div>
+          <h1 id="pageTitle" class="page-title">Substation &amp; 11kV Fleet Overview</h1>
+          <p id="pageSubtitle" class="page-subtitle">
+            Reconstructing masked 15-minute feeder readings into probabilistic supply, 3D load surfaces &amp; DAM+BESS procurement
+          </p>
+        </div>
+        <div class="topbar-actions">
+          <button id="btnOpenFleetModal" type="button" class="btn btn-ghost">Feeder Fleet Directory</button>
+          <div class="status-pill">
+            <span class="pulse-dot"></span>
+            <span id="topStatusText">Model Ready</span>
+          </div>
+          <a id="btnExportTop" class="btn btn-primary" href="/api/export/procurement.csv">Export 96-Slot Plan CSV</a>
+        </div>
+      </header>
+
+      <!-- TAB 1: OVERVIEW -->
+      <section id="tab-overview" class="tab-panel active">
+        <div class="kpi-grid">
+          <div id="kpiCardFeeders" class="kpi-card clickable-kpi" title="Click to open Feeder Fleet Directory">
+            <div class="kpi-label">Masked 11kV Feeders</div>
+            <div id="kpiFeeders" class="kpi-value mono">—</div>
+            <div id="kpiSlotsSub" class="kpi-sub">35,040 slots / feeder &bull; Click to view</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Masked Slots Imputed</div>
+            <div id="kpiMaskedSlots" class="kpi-value mono accent-amber">—</div>
+            <div id="kpiImpMape" class="kpi-sub">Recovery MAPE: —</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Forecast WAPE (vs Naive)</div>
+            <div id="kpiWape" class="kpi-value mono accent-cyan">—</div>
+            <div id="kpiWapeSub" class="kpi-sub">Seasonal Naive: —</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Next-24h Grid Peak (P50 / P90)</div>
+            <div id="kpiGridPeak" class="kpi-value mono accent-emerald">—</div>
+            <div id="kpiSavingsSub" class="kpi-sub">Est. Daily Savings: —</div>
+          </div>
+        </div>
+
+        <div class="grid-2-1">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Substation Aggregate 15-Min Forecast (Next 24h)</h2>
+                <p class="panel-sub">Total fleet demand (MW) with scheduled bid &amp; P10–P90 uncertainty band</p>
+              </div>
+              <div class="legend-inline">
+                <span class="leg-item"><i class="dot dot-cyan"></i>P50 Forecast</span>
+                <span class="leg-item"><i class="dot dot-band"></i>P10–P90</span>
+                <span class="leg-item"><i class="dot dot-emerald"></i>Scheduled Bid</span>
+              </div>
+            </div>
+            <div class="chart-wrap tall">
+              <canvas id="chartOverviewAgg"></canvas>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Top Feeder Utilization</h2>
+                <p class="panel-sub">Highest P90 thermal load vs 11kV rating</p>
+              </div>
+              <button id="btnOpenFleetFromRisk" type="button" class="btn btn-ghost btn-sm">View All 8 &nearr;</button>
+            </div>
+            <div id="riskList" class="risk-list"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Interactive 3D Fleet Load Surface (8 Feeders &times; 96 Slots)</h2>
+              <p class="panel-sub">Drag to orbit in 3D &bull; Scroll to zoom &bull; Hover vertices to inspect 15-min feeder kW</p>
+            </div>
+            <div class="day-nav">
+              <button id="btnOverview3dAuto" type="button" class="btn btn-ghost btn-sm">Auto-Orbit: ON</button>
+              <button id="btnOverview3dReset" type="button" class="btn btn-ghost btn-sm">Reset Camera</button>
+            </div>
+          </div>
+          <div class="chart-wrap surface3d-wrap">
+            <canvas id="chartFleet3DSurface"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: 3D TWIN & REALTIME INTERACTION FEEDING -->
+      <section id="tab-live3d" class="tab-panel">
+        <div class="control-bar twin-control-bar">
+          <div class="control-group">
+            <label>Real-Time SCADA Stream</label>
+            <div class="day-nav">
+              <button id="btnRtToggle" type="button" class="btn btn-primary btn-sm">Pause Feed</button>
+              <button id="btnRtStep" type="button" class="btn btn-ghost btn-sm">Step +15m</button>
+              <select id="rtSpeedSelect" class="select-input">
+                <option value="1600">1x (1.6s)</option>
+                <option value="850" selected>2x (0.85s)</option>
+                <option value="420">4x (0.42s)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label for="rtInjectFeeder">Target 11kV Feeder (or Click 3D Tower)</label>
+            <select id="rtInjectFeeder" class="select-input"></select>
+          </div>
+
+          <div class="control-group">
+            <label>Live Event Injection (Next 6 Slots)</label>
+            <div class="day-nav">
+              <button id="btnInjectSurge" type="button" class="btn btn-ghost btn-sm">+35% Surge</button>
+              <button id="btnInjectMask" type="button" class="btn btn-ghost btn-sm">Inject Mask</button>
+              <button id="btnClearInject" type="button" class="btn btn-ghost btn-sm">Clear</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label>3D Camera</label>
+            <div class="day-nav">
+              <button id="btn3dTwinOrbit" type="button" class="btn btn-ghost btn-sm">Orbit: ON</button>
+              <button id="btn3dTopologyReset" type="button" class="btn btn-ghost btn-sm">Reset View</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="rtKpis" class="kpi-grid compact"></div>
+
+        <div class="grid-2-1">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Interactive 3D Substation &amp; 11kV Feeder Power Flow Twin</h2>
+                <p id="rtTopoSub" class="panel-sub">Drag to orbit 3D busbar &amp; radial feeders &bull; Animated particles show live MW flow &amp; BESS dispatch</p>
+              </div>
+              <div class="legend-inline">
+                <span class="leg-item"><i class="dot dot-emerald"></i>Nominal</span>
+                <span class="leg-item"><i class="dot dot-amber"></i>Elevated / Masked</span>
+                <span class="leg-item"><i class="dot dot-rose"></i>Overload Risk</span>
+                <span class="leg-item"><i class="dot dot-cyan"></i>BESS Flow</span>
+              </div>
+            </div>
+            <div class="chart-wrap twin3d-wrap">
+              <canvas id="chart3DTopology"></canvas>
+              <div class="hud-overlay-tl">
+                <div class="hud-chip">33/11kV TWIN</div>
+                <div id="hudBusMw" class="hud-val mono">— MW</div>
+              </div>
+              <div class="hud-overlay-tr">
+                <div class="hud-chip">BESS SoC</div>
+                <div id="hudBessSoc" class="hud-val mono accent-emerald">—%</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Live Feeder Telemetry Stream</h2>
+                <p id="rtTimestampBadge" class="panel-sub mono">Waiting for live tick...</p>
+              </div>
+            </div>
+            <div id="rtFeederFeedList" class="risk-list"></div>
+          </div>
+        </div>
+
+        <div class="grid-2-1">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Real-Time Rolling 15-Min Grid Demand vs P50 Forecast &amp; BESS</h2>
+                <p class="panel-sub">Live incoming SCADA telemetry stream (gold) vs forecasted envelope &amp; PPA floor</p>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="chartRealtimeStream"></canvas>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">SCADA Event &amp; Imputation Log</h2>
+                <p class="panel-sub">Live anomaly detections &amp; BESS triggers</p>
+              </div>
+            </div>
+            <div id="rtEventLog" class="event-log"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: FEEDER DEEP DIVE & MODEL DIAGNOSTICS -->
+      <section id="tab-feeder" class="tab-panel">
+        <div class="control-bar">
+          <div class="control-group">
+            <label for="feederSelect">Masked 11kV Feeder</label>
+            <select id="feederSelect" class="select-input"></select>
+          </div>
+          <div class="control-group">
+            <label for="horizonSelect">Forecast Horizon</label>
+            <select id="horizonSelect" class="select-input">
+              <option value="1">Next 24 Hours (96 slots)</option>
+              <option value="3">Next 3 Days (288 slots)</option>
+              <option value="7" selected>Next 7 Days (672 slots)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label for="backtestDaysSelect">Backtest Window</label>
+            <select id="backtestDaysSelect" class="select-input">
+              <option value="3">Last 3 Days (288 slots)</option>
+              <option value="7" selected>Last 7 Days (672 slots)</option>
+              <option value="14">Last 14 Days (1,344 slots)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label for="alphaSlider">Ridge Alpha Tuning: <span id="alphaVal" class="mono accent-cyan">14.0</span></label>
+            <div class="day-nav">
+              <input id="alphaSlider" type="range" min="1" max="150" step="1" value="14" class="range-input" style="width:130px" />
+              <button id="btnRetrainAlpha" class="btn btn-primary btn-sm">Retrain</button>
+            </div>
+          </div>
+          <div class="control-actions">
+            <a id="btnExportFeeder" class="btn btn-ghost" href="/api/export/forecast.csv?id=FDR_11KV_01">Download 7-Day CSV</a>
+          </div>
+        </div>
+
+        <div id="feederSummaryStrip" class="kpi-grid compact"></div>
+
+        <div id="feederIntelPanel" class="panel intel-brief-panel"></div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Full 365-Day Historical Scrubber &amp; Masked Dropout Timeline</h2>
+              <p class="panel-sub">Click or drag anywhere across the 1-year timeline to inspect that day's 96-slot telemetry &amp; imputation below</p>
+            </div>
+            <span id="scrubberSelectedLabel" class="mono badge-date">Selected: —</span>
+          </div>
+          <div class="chart-wrap scrubber-wrap">
+            <canvas id="chartYearScrubber"></canvas>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">15-Minute Demand Forecast (P10 / P50 / P90) &amp; Thermal Rating</h2>
+              <p class="panel-sub">Slot-level kW trajectory with conformal prediction intervals</p>
+            </div>
+            <div class="legend-inline">
+              <span class="leg-item"><i class="dot dot-cyan"></i>P50 Forecast</span>
+              <span class="leg-item"><i class="dot dot-band"></i>P10–P90 Interval</span>
+              <span class="leg-item"><i class="dot dot-rose"></i>Rated Thermal Limit</span>
+            </div>
+          </div>
+          <div class="chart-wrap tall">
+            <canvas id="chartFeederForecast"></canvas>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Walk-Forward Backtest: Actual vs ML Models</h2>
+                <p id="backtestSub" class="panel-sub">Held-out out-of-sample 15-min evaluation</p>
+              </div>
+              <div class="day-nav">
+                <select id="btModelSelect" class="select-input" style="padding:5px 9px;font-size:12px">
+                  <option value="all" selected>Ensemble + 1D-CNN + Ridge</option>
+                  <option value="ensemble">Stacked Ensemble Only</option>
+                  <option value="cnn">PyTorch 1D-CNN Only</option>
+                  <option value="gbrt">GBRT Trees Only</option>
+                  <option value="ridge">Ridge Linear Only</option>
+                </select>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="chartBacktest"></canvas>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Masked Meter Imputation Inspector (96 Slots)</h2>
+                <p id="inspectorSub" class="panel-sub">Reconstructed telemetry gaps &amp; frozen meter runs</p>
+              </div>
+              <div class="day-nav">
+                <button id="btnPrevHistDay" class="btn btn-ghost btn-sm">&larr; Prev</button>
+                <span id="inspectorDateBadge" class="mono badge-date">—</span>
+                <button id="btnNextHistDay" class="btn btn-ghost btn-sm">Next &rarr;</button>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="chartImputation"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Model Diagnostics & Residual Explorer -->
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Per-Slot (1–96) Error &amp; Signed Bias Explorer</h2>
+                <p class="panel-sub">Identifies exact 15-minute slots with highest MAE and systematic under/over-forecasting</p>
+              </div>
+              <div id="worstSlotsBadges" class="legend-inline"></div>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="chartSlotDiagnostics"></canvas>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Residual Distribution &amp; Alpha Regularization Curve</h2>
+                <p class="panel-sub">Backtest error histogram (left) &amp; Ridge alpha sensitivity WAPE curve (right)</p>
+              </div>
+            </div>
+            <div class="diag-split">
+              <div class="chart-wrap diag-half"><canvas id="chartResidualHist"></canvas></div>
+              <div class="chart-wrap diag-half"><canvas id="chartAlphaSweep"></canvas></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Weekly Load Carpet Heatmap (Day of Week &times; 96 Slots)</h2>
+                <p class="panel-sub">Average kW across the 1-year masked history</p>
+              </div>
+            </div>
+            <div class="chart-wrap heatmap-wrap">
+              <canvas id="chartHeatmap"></canvas>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Interactive 3D Weekly Load Surface (Mon–Sun &times; 96 Slots)</h2>
+                <p class="panel-sub">Drag to orbit &bull; Scroll to zoom &bull; Inspect diurnal &amp; weekend shifts in 3D</p>
+              </div>
+              <button id="btnFeeder3dReset" class="btn btn-ghost btn-sm">Reset Camera</button>
+            </div>
+            <div class="chart-wrap heatmap-wrap">
+              <canvas id="chartFeeder3DSurface"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: POWER PROCUREMENT & BESS -->
+      <section id="tab-procurement" class="tab-panel">
+        <div class="panel proc-controls-panel">
+          <div class="proc-grid">
+            <div class="control-group">
+              <label for="procDayOffset">Target Dispatch Day</label>
+              <select id="procDayOffset" class="select-input">
+                <option value="0">Day +1 (Tomorrow)</option>
+                <option value="1">Day +2</option>
+                <option value="2">Day +3</option>
+                <option value="3">Day +4</option>
+                <option value="4">Day +5</option>
+                <option value="5">Day +6</option>
+                <option value="6">Day +7</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <label for="procConfidence">Procurement Confidence Tier</label>
+              <select id="procConfidence" class="select-input">
+                <option value="p50">P50 (Expected Mean — Lowest Cost)</option>
+                <option value="p75" selected>P75 (Balanced DISCOM Hedge)</option>
+                <option value="p90">P90 (High Reliability — Min DSM Penalty)</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <label for="procPpaMw">Long-Term Base PPA (MW): <span id="procPpaVal" class="mono accent-cyan">—</span></label>
+              <input id="procPpaMw" type="range" min="1" max="30" step="0.25" value="8" class="range-input" />
+            </div>
+
+            <div class="control-group">
+              <label>Base Tariffs (&#8377;/MWh: PPA / DAM / DSM)</label>
+              <div class="tariff-inputs">
+                <input id="ratePpa" type="number" value="4200" step="100" title="PPA Rate" class="num-input" />
+                <input id="rateDam" type="number" value="5400" step="100" title="DAM Base Rate" class="num-input" />
+                <input id="rateDsm" type="number" value="9200" step="100" title="DSM Imbalance Penalty" class="num-input" />
+              </div>
+            </div>
+          </div>
+
+          <!-- BESS & ToD Controls -->
+          <div class="proc-grid proc-bess-row">
+            <div class="control-group">
+              <label for="bessCapMw">BESS Capacity (MWh): <span id="bessCapVal" class="mono accent-emerald">6.0 MWh</span></label>
+              <input id="bessCapMw" type="range" min="0" max="24" step="1" value="6" class="range-input" />
+            </div>
+
+            <div class="control-group">
+              <label for="bessPowerMw">BESS Inverter Rating (MW): <span id="bessPowerVal" class="mono accent-emerald">2.0 MW</span></label>
+              <input id="bessPowerMw" type="range" min="0" max="8" step="0.5" value="2" class="range-input" />
+            </div>
+
+            <div class="control-group">
+              <label for="todPricingToggle">Time-of-Day (ToD) DAM Pricing</label>
+              <select id="todPricingToggle" class="select-input">
+                <option value="true" selected>Dynamic ToD Curve (Solar Dip + Eve Surge)</option>
+                <option value="false">Flat Uniform DAM Tariff</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <label>Multi-Day Export (7 Days &times; 96 Blocks)</label>
+              <a id="btnExportMultiday" class="btn btn-ghost" href="/api/export/procurement_multiday.csv">Download 672-Slot CSV</a>
+            </div>
+          </div>
+
+          <div class="feeder-chips-row">
+            <span class="chips-label">Included 11kV Feeders:</span>
+            <div id="procFeederChips" class="chips-wrap"></div>
+          </div>
+        </div>
+
+        <div id="procKpis" class="kpi-grid"></div>
+
+        <div id="procCostBreakdown" class="panel"></div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">96-Slot Supply Stack (PPA + DAM + Reserve vs Net Demand)</h2>
+                <p class="panel-sub">BESS peak-shaving lowers evening DAM procurement</p>
+              </div>
+              <div class="legend-inline">
+                <span class="leg-item"><i class="dot dot-emerald"></i>Base PPA</span>
+                <span class="leg-item"><i class="dot dot-cyan"></i>DAM Bid</span>
+                <span class="leg-item"><i class="dot dot-amber"></i>RTM Reserve</span>
+                <span class="leg-item"><i class="dot dot-rose"></i>Gross P90</span>
+              </div>
+            </div>
+            <div class="chart-wrap tall">
+              <canvas id="chartProcurementStack"></canvas>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">BESS Dispatch, State-of-Charge &amp; ToD DAM Price</h2>
+                <p class="panel-sub">Charges during cheap off-peak/solar hours, discharges during evening ToD surge</p>
+              </div>
+              <div class="legend-inline">
+                <span class="leg-item"><i class="dot dot-emerald"></i>BESS SoC (%)</span>
+                <span class="leg-item"><i class="dot dot-amber"></i>ToD DAM (₹/MWh)</span>
+                <span class="leg-item"><i class="dot dot-cyan"></i>Dispatch (MW)</span>
+              </div>
+            </div>
+            <div class="chart-wrap tall">
+              <canvas id="chartBessTod"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">15-Minute Power Exchange Bid Schedule (96 Time Blocks)</h2>
+              <p class="panel-sub">Includes ToD clearing price and BESS charge/discharge dispatch</p>
+            </div>
+            <a id="btnExportProcTable" class="btn btn-primary" href="/api/export/procurement.csv">Download 24h CSV</a>
+          </div>
+          <div class="table-wrap scroll-table">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Block</th>
+                  <th>15-Min Slot</th>
+                  <th>P50 / Net (MW)</th>
+                  <th>Base PPA</th>
+                  <th>DAM Bid</th>
+                  <th>Reserve</th>
+                  <th>BESS (MW)</th>
+                  <th>SoC %</th>
+                  <th>ToD Price</th>
+                  <th>Total Bid</th>
+                </tr>
+              </thead>
+              <tbody id="procTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: ML & DEEP CNN STUDIO -->
+      <section id="tab-ml" class="tab-panel">
+        <div class="control-bar twin-control-bar">
+          <div class="control-group">
+            <label for="mlFeederSelect">Inspect Feeder Activations &amp; Features</label>
+            <select id="mlFeederSelect" class="select-input"></select>
+          </div>
+          <div class="control-group">
+            <label for="cnnChannelsSelect">1D-CNN Hidden Channels (d=1,2)</label>
+            <select id="cnnChannelsSelect" class="select-input">
+              <option value="12">12 Channels (Fast)</option>
+              <option value="16" selected>16 Channels (Balanced TCN)</option>
+              <option value="24">24 Channels (High Capacity)</option>
+              <option value="32">32 Channels (Deep Fleet)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label>Training Epochs &amp; Learning Rate</label>
+            <div class="day-nav">
+              <select id="cnnEpochsSelect" class="select-input">
+                <option value="10" selected>10 Epochs</option>
+                <option value="14">14 Epochs</option>
+                <option value="20">20 Epochs</option>
+              </select>
+              <select id="cnnLrSelect" class="select-input">
+                <option value="0.008">LR 0.008</option>
+                <option value="0.014" selected>LR 0.014</option>
+                <option value="0.02">LR 0.020</option>
+              </select>
+            </div>
+          </div>
+          <div class="control-group">
+            <label>Live PyTorch Training</label>
+            <button id="btnRetrainCnn" type="button" class="btn btn-primary btn-sm">Train 1D-CNN &amp; Ensemble</button>
+          </div>
+        </div>
+
+        <div id="mlKpis" class="kpi-grid"></div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">GlobalFeederTCN: Live Dilated 1D-CNN Signal Flow &amp; Filter Activations</h2>
+              <p id="cnnArchSub" class="panel-sub">Real PyTorch Conv1d receptive-field sweep across 96 15-min slots &rarr; SE Attention &rarr; P10/P50/P90 Quantile Heads</p>
+            </div>
+            <div class="legend-inline">
+              <span class="leg-item"><i class="dot dot-cyan"></i>Conv1D Receptive Kernel</span>
+              <span class="leg-item"><i class="dot dot-emerald"></i>Filter Feature Map [12&times;96]</span>
+            </div>
+          </div>
+          <div class="chart-wrap cnn-pipeline-wrap">
+            <canvas id="chartCnnPipeline"></canvas>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Fleet Model Accuracy Benchmark (WAPE %)</h2>
+                <p class="panel-sub">Stacked Ensemble vs PyTorch 1D-CNN vs Ridge vs GBRT vs Seasonal Naive</p>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="chartModelBenchmark"></canvas>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">PyTorch Pinball Quantile Loss Convergence</h2>
+                <p class="panel-sub">Training vs held-out validation loss across epochs (AdamW + CosineAnnealing)</p>
+              </div>
+              <div class="legend-inline">
+                <span class="leg-item"><i class="dot dot-cyan"></i>Train Loss</span>
+                <span class="leg-item"><i class="dot dot-emerald"></i>Val Loss</span>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="chartCnnLoss"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Learned 12-D Feeder Embedding Latent Space (2D PCA)</h2>
+                <p class="panel-sub">PyTorch automatically clusters masked 11kV feeders by diurnal &amp; shift signatures</p>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="chartCnnEmbeddings"></canvas>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">GBRT Split-Gain Feature Importance (%)</h2>
+                <p class="panel-sub">Relative predictive gain across lags, slot harmonics &amp; thermal degree-days</p>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="chartFeatureImportance"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Per-Feeder Multi-Model Leaderboard &amp; Ensemble Stack Weights</h2>
+              <p class="panel-sub">Out-of-sample WAPE (%) comparison and inverse-error blend weights across all 8 11kV feeders</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table overview-table">
+              <thead>
+                <tr>
+                  <th>Feeder ID</th>
+                  <th>Inferred Profile</th>
+                  <th>Ensemble WAPE</th>
+                  <th>1D-CNN WAPE</th>
+                  <th>Ridge WAPE</th>
+                  <th>GBRT WAPE</th>
+                  <th>Naive WAPE</th>
+                  <th>Stack Weights (CNN / Ridge / GBRT)</th>
+                  <th>CNN P10-P90 Cov.</th>
+                </tr>
+              </thead>
+              <tbody id="mlLeaderboardBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: DATA & MASKING LAB -->
+      <section id="tab-datalab" class="tab-panel">
+        <div id="labForensicsKpis" class="kpi-grid"></div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Masking Robustness Stress Test</h2>
+                <p class="panel-sub">Inject additional random meter dropouts &amp; communication blackouts into the 1-year dataset and re-train all 11kV models live</p>
+              </div>
+            </div>
+            <div class="stress-box">
+              <div class="control-group">
+                <label for="stressSlider">Additional Masking Injection: <span id="stressVal" class="mono accent-amber">+10%</span></label>
+                <input id="stressSlider" type="range" min="0" max="25" step="5" value="10" class="range-input" />
+              </div>
+              <div class="stress-actions">
+                <button id="btnRunStress" class="btn btn-primary">Inject Masking &amp; Retrain Fleet</button>
+                <button id="btnClearStress" class="btn btn-ghost">Restore Default Masking</button>
+              </div>
+              <p class="hint-text">
+                Default dataset already includes ~3–7% scattered dropouts, 4–20 slot communication blackouts, and frozen-meter flatlines across 35,040 slots per feeder.
+              </p>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Upload Custom Masked 11kV Feeder CSV</h2>
+                <p class="panel-sub">Supports <code>timestamp</code> (or <code>date</code>+<code>slot</code>), <code>feeder_id</code>, <code>load_kw</code>/<code>load_mw</code>, with <code>NaN</code>/<code>MASKED</code>/-1 gaps</p>
+              </div>
+              <a class="btn btn-ghost btn-sm" href="/api/sample.csv">Download Sample CSV</a>
+            </div>
+            <div class="upload-box">
+              <label id="csvDropzone" for="csvFileInput" class="csv-dropzone">
+                <span class="dropzone-icon">&#8682;</span>
+                <span>Drop a masked 11kV feeder CSV here or click to browse</span>
+                <input id="csvFileInput" type="file" accept=".csv,text/csv" class="file-input-hidden" />
+              </label>
+              <textarea id="csvTextInput" rows="4" class="csv-textarea" placeholder="Or paste CSV rows here (at least 14 days / 1,344 15-min slots)..."></textarea>
+              <div class="stress-actions">
+                <button id="btnUploadCsv" class="btn btn-primary">Run Imputation &amp; Forecasting on CSV</button>
+                <span id="uploadStatus" class="hint-text"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Per-Feeder Masking Forensics &amp; Recovery Audit</h2>
+              <p class="panel-sub">Breakdown of meter dropouts, frozen-telemetry runs, and Seasonal-Ridge reconstruction accuracy across the fleet</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table overview-table">
+              <thead>
+                <tr>
+                  <th>Feeder ID</th>
+                  <th>Total Slots</th>
+                  <th>NaN Dropouts</th>
+                  <th>Frozen Runs</th>
+                  <th>Total Masked</th>
+                  <th>Recovery MAPE</th>
+                  <th>Recovery RMSE</th>
+                  <th>Forecast WAPE</th>
+                </tr>
+              </thead>
+              <tbody id="labForensicsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="fleetModalOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="fleetModalTitle">
+    <div class="modal-window">
+      <div class="modal-header">
+        <div>
+          <h2 id="fleetModalTitle" class="panel-title" style="font-size:18px">11kV Masked Feeder Fleet Directory</h2>
+          <p class="panel-sub">Click any feeder row to open its 15-minute forecast, residual diagnostics, and 365-day scrubber</p>
+        </div>
+        <button id="btnCloseFleetModal" type="button" class="btn btn-ghost btn-sm" aria-label="Close Directory">&times; Close</button>
+      </div>
+      <div id="fleetZonePills" class="zone-pills-strip"></div>
+      <div class="table-wrap scroll-modal-table">
+        <table class="data-table overview-table">
+          <thead>
+            <tr>
+              <th>Feeder</th>
+              <th>Inferred Profile</th>
+              <th>Peak / Rated</th>
+              <th>Load Factor</th>
+              <th>Masked %</th>
+              <th>Recovery MAPE</th>
+              <th>WAPE (vs Naive)</th>
+              <th>24h Shape</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="overviewTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="chartTooltip" class="chart-tooltip hidden"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
